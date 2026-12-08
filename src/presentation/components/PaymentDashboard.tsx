@@ -4,10 +4,22 @@ import { Wallet, CheckCircle2, RefreshCw } from "lucide-react";
 
 import Balance from "./Balance";
 import PaymentForm from "./PaymentForm";
-import TransactionHistory from "./TransactionHistory";
 
 import { usePayment } from "@/presentation/hooks/usePayment";
 import { usePaymentStore } from "@/presentation/stores/paymentStore";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+
+const TransactionHistory = dynamic(() => import("./TransactionHistory"), {
+  loading: () => (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <p className="animate-pulse text-gray-500">
+        Loading transaction history...
+      </p>
+    </div>
+  ),
+});
 
 export default function PaymentDashboard() {
   const { submitPayment, retryPayment, lastTransaction, loadPayments } =
@@ -16,6 +28,8 @@ export default function PaymentDashboard() {
   const isProcessing = usePaymentStore((state) => state.isProcessing);
 
   const isLoading = usePaymentStore((state) => state.isLoading);
+
+  const [showHistory, setShowHistory] = useState(false);
 
   return (
     <main className="min-h-screen bg-gray-100 text-gray-900">
@@ -61,7 +75,20 @@ export default function PaymentDashboard() {
           </section>
         )}
 
-        <TransactionHistory />
+        <button
+          type="button"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((previous) => !previous)}
+          className="w-full rounded-xl border border-gray-300
+             bg-white p-4 font-medium shadow-sm
+             transition hover:bg-gray-50"
+        >
+          {showHistory
+            ? "Hide transaction history"
+            : "View transaction history"}
+        </button>
+
+        {showHistory && <TransactionHistory />}
 
         <footer className="py-4 text-center text-xs text-gray-500">
           SmartPay © 2026
