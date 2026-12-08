@@ -36,7 +36,7 @@ export class ApiPaymentRepository implements PaymentRepository {
     return data.balance;
   }
 
-  private async getPaymentData(): Promise<{
+  async getPaymentData(): Promise<{
     balance: number;
     transactions: Transaction[];
   }> {
