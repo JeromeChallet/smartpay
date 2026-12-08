@@ -16,11 +16,13 @@ const config = {
   },
 
   collectCoverageFrom: [
-    "src/domain/**/*.ts",
     "src/application/**/*.ts",
     "src/infrastructure/**/*.ts",
     "src/presentation/**/*.{ts,tsx}",
+    "!**/*.d.ts",
   ],
+
+  coverageReporters: ["text", "html", "lcov", "json"],
 };
 
 export default createJestConfig(config);
