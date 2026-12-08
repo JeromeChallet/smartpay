@@ -7,6 +7,10 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)
 ![Jest](https://img.shields.io/badge/Jest-C21325?logo=jest)
 
+## Live Demo
+
+[Launch SmartPay](https://smartpay-xi-nine.vercel.app/)
+
 ## Overview
 
 SmartPay is a mobile-first payment application proof of concept
