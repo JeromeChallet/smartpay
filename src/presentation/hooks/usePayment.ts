@@ -77,7 +77,7 @@ export function usePayment() {
   );
 
   const submitPayment = useCallback(
-    async (amount: number, merchant: string) => {
+    async (amount: number, merchant: string, simulateFailure = false) => {
       const state = usePaymentStore.getState();
 
       if (state.isProcessing || state.pendingRequest || state.isLoading) {
@@ -92,11 +92,17 @@ export function usePayment() {
         return;
       }
 
-      await executePayment({
+      const request: PaymentRequest = {
         amount,
         merchant: merchant.trim(),
         idempotencyKey: crypto.randomUUID(),
-      });
+      };
+
+      if (simulateFailure) {
+        repository.simulateNextResponseLoss();
+      }
+
+      await executePayment(request);
     },
     [executePayment],
   );

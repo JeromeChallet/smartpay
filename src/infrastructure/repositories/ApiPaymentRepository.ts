@@ -8,7 +8,16 @@ import type {
 export class ApiPaymentRepository implements PaymentRepository {
   private readonly endpoint = "/api/payments";
 
+  private failNextResponse = false;
+
+  simulateNextResponseLoss(): void {
+    this.failNextResponse = true;
+  }
+
   async processPayment(request: PaymentRequest): Promise<Transaction> {
+    const simulateFailure = this.failNextResponse;
+    this.failNextResponse = false;
+
     const response = await fetch(this.endpoint, {
       method: "POST",
       headers: {
@@ -21,6 +30,12 @@ export class ApiPaymentRepository implements PaymentRepository {
 
     if (!response.ok) {
       throw new Error(data.error || "Payment request failed");
+    }
+
+    // Simulate losing the response after the backend
+    // has successfully processed the payment.
+    if (simulateFailure && data.status === "success") {
+      throw new Error("Simulated network failure");
     }
 
     return data;

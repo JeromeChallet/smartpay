@@ -6,13 +6,19 @@ import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { usePaymentStore } from "@/presentation/stores/paymentStore";
 
 interface PaymentFormProps {
-  onSubmit: (amount: number, merchant: string) => Promise<void>;
+  onSubmit: (
+    amount: number,
+    merchant: string,
+    simulateFailure?: boolean,
+  ) => Promise<void>;
+
   onRetry: () => Promise<void>;
 }
 
 export default function PaymentForm({ onSubmit, onRetry }: PaymentFormProps) {
   const [amount, setAmount] = useState("");
   const [merchant, setMerchant] = useState("");
+  const [simulateFailure, setSimulateFailure] = useState(false);
 
   const isProcessing = usePaymentStore((state) => state.isProcessing);
 
@@ -27,7 +33,11 @@ export default function PaymentForm({ onSubmit, onRetry }: PaymentFormProps) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    await onSubmit(Number(amount), merchant);
+    const shouldSimulateFailure = simulateFailure;
+
+    setSimulateFailure(false);
+
+    await onSubmit(Number(amount), merchant, shouldSimulateFailure);
   }
 
   return (
@@ -73,9 +83,36 @@ export default function PaymentForm({ onSubmit, onRetry }: PaymentFormProps) {
               className="w-full rounded-xl border border-gray-300 p-3 text-xl focus:outline-none focus:ring-2 focus:ring-red-600"
             />
           </div>
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-800">
+              Developer testing
+            </p>
 
+            <label className="flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                checked={simulateFailure}
+                onChange={(e) => setSimulateFailure(e.target.checked)}
+                className="h-4 w-4 accent-red-700"
+              />
+
+              <span className="text-sm text-amber-900">
+                Simulate network failure
+              </span>
+            </label>
+
+            <p className="mt-2 text-xs text-amber-700">
+              Simulates a lost response after successful payment processing.
+            </p>
+          </div>
           <button
             type="submit"
+            disabled={
+              disabled ||
+              !merchant.trim() ||
+              !Number.isSafeInteger(Number(amount)) ||
+              Number(amount) <= 0
+            }
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-700 p-4 font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isProcessing ? (
